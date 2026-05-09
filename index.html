@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Esmeralda | Experiencia VIP Coca-Cola</title>
+    <!-- Fuentes premium -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* ================= VARIABLES GLOBALES ================= */
+        :root {
+            --coca-red: #F40009;
+            --dark-red: #4d0000;
+            --black: #050505;
+            --white: #FFFFFF;
+            --gold: #FFD700;
+            --neon-blue: #00f3ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, var(--dark-red) 0%, var(--black) 100%);
+            color: var(--white);
+            overflow-x: hidden;
+            text-align: center;
+            position: relative;
+        }
+
+        /* ================= BURBUJAS DE FONDO ================= */
+        #bubbles-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
+        .bg-bubble {
+            position: absolute; bottom: -20px;
+            background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, rgba(244,0,9,0.1) 100%);
+            border-radius: 50%;
+            animation: rise linear infinite;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+        }
+
+        /* ================= PANELES Y SECCIONES GLOBALES ================= */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px; padding: 3rem 2rem; max-width: 900px; margin: 0 auto; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.05);
+        }
+        section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 4rem 2rem; position: relative; opacity: 0; transform: translateY(30px); transition: all 1s ease-out; }
+        section.visible { opacity: 1; transform: translateY(0); }
+        h1, h2 { font-family: 'Playfair Display', serif; }
+
+        .btn-action { margin-top: 2rem; padding: 1.2rem 3rem; font-size: 1.2rem; font-weight: bold; color: var(--white); background: linear-gradient(45deg, var(--coca-red), #ff1a1a); border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 10px 20px rgba(244, 0, 9, 0.4), inset 0 2px 5px rgba(255,255,255,0.5); }
+        .btn-action:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 30px rgba(244, 0, 9, 0.6); background: var(--white); color: var(--coca-red); }
+
+        /* ================= DIPLOMA ================= */
+        .diploma-container { background: #fffdf5; background-image: radial-gradient(#fff9e6 20%, transparent 20%), radial-gradient(#fff9e6 20%, transparent 20%); background-size: 10px 10px; background-position: 0 0, 5px 5px; color: var(--black); padding: 3rem 4rem; border: 12px solid var(--coca-red); border-radius: 5px; position: relative; max-width: 850px; margin: 0 auto; box-shadow: 0 20px 40px rgba(0,0,0,0.8); outline: 3px double var(--gold); outline-offset: -15px; }
+        .diploma-header { font-size: 2.8rem; color: var(--dark-red); margin-bottom: 1.5rem; font-weight: 700; }
+        .diploma-name { font-family: 'Great Vibes', cursive; font-size: 5.5rem; color: var(--coca-red); margin: 1rem 0; line-height: 1; text-shadow: 2px 2px 0px rgba(244,0,9,0.1); }
+        .diploma-text { font-size: 1.25rem; line-height: 1.8; margin-bottom: 3rem; color: #222; }
+        .diploma-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 3rem; padding: 0 2rem; }
+        .stamp { width: 110px; height: 110px; background: radial-gradient(circle, var(--gold), #cca300); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--black); font-weight: 800; font-size: 0.8rem; text-transform: uppercase; text-align: center; border: 3px dashed #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.3); transform: rotate(-10deg); }
+        .signature-box { display: flex; flex-direction: column; align-items: center; width: 250px; }
+        .miguel-sig { font-family: 'Great Vibes', cursive; font-size: 3.5rem; color: var(--dark-red); line-height: 0.8; margin-bottom: 5px; transform: rotate(-5deg); }
+        .sig-line { width: 100%; height: 2px; background-color: var(--black); margin-bottom: 5px; }
+        .sig-title { font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #444; text-align: center; }
+
+        /* ================= RAZONES Y TICKET ================= */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 3rem; width: 100%; }
+        .reason-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 2rem; transition: transform 0.4s ease, background 0.4s ease; cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.3); position: relative; overflow: hidden; }
+        .reason-card:hover { transform: translateY(-10px); background: rgba(244, 0, 9, 0.15); border-color: var(--coca-red); }
+        .reason-card::after { content: 'Toca para descubrir'; position: absolute; bottom: -30px; left: 0; width: 100%; text-align: center; font-size: 0.8rem; color: var(--gold); transition: bottom 0.3s ease; }
+        .reason-card:hover::after { bottom: 10px; }
+        .reason-icon { font-size: 3rem; margin-bottom: 1rem; animation: floatIcon 3s ease-in-out infinite; }
+        .reason-title { font-size: 1.5rem; font-weight: bold; color: var(--gold); margin-bottom: 1rem; font-family: 'Playfair Display', serif; }
+        .reason-text { font-size: 1rem; color: #ccc; }
+
+        .movie-ticket { background: linear-gradient(135deg, #111, #222); border: 2px dashed #666; border-radius: 10px; padding: 2rem; display: flex; align-items: center; justify-content: space-between; max-width: 600px; margin: 3rem auto; position: relative; box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
+        .movie-ticket::before, .movie-ticket::after { content: ''; position: absolute; width: 40px; height: 40px; background: var(--black); border-radius: 50%; top: 50%; transform: translateY(-50%); }
+        .movie-ticket::before { left: -22px; border-right: 2px dashed #666; }
+        .movie-ticket::after { right: -22px; border-left: 2px dashed #666; }
+        .ticket-info { text-align: left; }
+        .ticket-label { color: var(--coca-red); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; }
+        .ticket-title { font-size: 1.8rem; font-family: 'Playfair Display', serif; color: var(--white); margin: 0.5rem 0; }
+        .ticket-desc { color: #aaa; font-size: 0.9rem; }
+
+        /* ================= MODALES (REUTILIZABLES) ================= */
+        .fullscreen-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+        .fullscreen-modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: linear-gradient(135deg, var(--dark-red), var(--black)); border: 2px solid var(--coca-red); border-radius: 20px; padding: 3rem; max-width: 550px; width: 90%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8); transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden; }
+        .fullscreen-modal.active .modal-content { transform: scale(1); }
+        .modal-icon { font-size: 4rem; margin-bottom: 1rem; animation: floatIcon 3s ease-in-out infinite; }
+        .modal-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--gold); margin-bottom: 1rem; }
+        .modal-text { font-size: 1.1rem; line-height: 1.6; color: var(--white); margin-bottom: 2rem; font-style: italic; }
+        .btn-close-modal { background: transparent; border: 2px solid var(--white); color: var(--white); padding: 0.8rem 2rem; border-radius: 50px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .btn-close-modal:hover { background: var(--white); color: var(--black); }
+
+        @keyframes floatIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* ================= JUEGO ================= */
+        #game-area { width: 100%; max-width: 600px; height: 450px; position: relative; overflow: hidden; border-radius: 20px; background: rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.2); margin: 2rem auto; cursor: crosshair; box-shadow: inset 0 0 30px rgba(0,0,0,0.8); }
+        .score-board { font-size: 2.5rem; color: var(--gold); font-weight: bold; text-shadow: 0 0 15px rgba(255,215,0,0.5); }
+        .falling-item { position: absolute; top: -60px; font-size: 2.5rem; cursor: pointer; transition: transform 0.1s; user-select: none; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5)); }
+        .falling-item:active { transform: scale(0.7); }
+        #sorpresa-container { display: none; flex-direction: column; align-items: center; margin-top: 2rem; animation: fadeIn 1s forwards; }
+        .gift-box { font-size: 6rem; cursor: pointer; animation: bounce 2s infinite; transition: transform 0.3s; }
+        .gift-box:hover { transform: scale(1.1); animation: none; }
+        .vale-card { display: none; background: linear-gradient(135deg, #fff, #ffe6e6); color: var(--black); padding: 3rem 2rem; border-radius: 15px; border: 4px dashed var(--coca-red); box-shadow: 0 20px 40px rgba(0,0,0,0.6); max-width: 600px; margin-top: 2rem; transform: scale(0); animation: popUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* ================= LA MÁQUINA EXPENDEDORA DE RECUERDOS ================= */
+        .vending-machine-wrapper { display: flex; justify-content: center; align-items: center; margin-top: 3rem; }
+        .vending-machine { width: 380px; height: 600px; background: linear-gradient(180deg, #b30000 0%, #660000 100%); border: 4px solid #111; border-radius: 20px; box-shadow: 20px 20px 50px rgba(0,0,0,0.8), inset 0 0 30px rgba(0,0,0,0.5); padding: 20px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .vending-machine::before { content: 'Momentos Premium'; position: absolute; top: 10px; left: 0; width: 100%; text-align: center; font-family: 'Great Vibes', cursive; font-size: 2rem; color: var(--white); text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .vm-glass { background: rgba(0, 0, 0, 0.8); height: 350px; margin-top: 40px; border-radius: 10px; border: 2px solid #333; position: relative; display: flex; flex-wrap: wrap; justify-content: space-around; padding: 20px 10px; box-shadow: inset 0 0 50px rgba(0,0,0,0.9); }
+        .vm-glass::after { content: ''; position: absolute; top: 0; left: -50%; width: 50%; height: 100%; background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%); transform: skewX(-20deg); animation: glassShine 6s infinite; pointer-events: none; }
+        @keyframes glassShine { 0% { left: -50%; } 20%, 100% { left: 150%; } }
+
+        /* Estantes */
+        .vm-shelf { width: 100%; height: 5px; background: #333; position: absolute; box-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+        .vm-shelf-1 { top: 45%; } .vm-shelf-2 { bottom: 5%; }
+
+        /* Artículos (Botellas/Recuerdos) */
+        .vm-item { width: 60px; height: 120px; background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(0,0,0,0.5)); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px 10px 5px 5px; position: relative; display: flex; justify-content: center; align-items: center; font-size: 2rem; box-shadow: 0 10px 15px rgba(0,0,0,0.5); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 2; }
+        .vm-item::before { content: ''; position: absolute; top: 40%; width: 100%; height: 30px; background: var(--coca-red); opacity: 0.8; z-index: -1; }
+        .item-label { position: absolute; bottom: -25px; font-size: 0.8rem; background: #222; padding: 2px 5px; border-radius: 3px; font-weight: bold; color: var(--gold); border: 1px solid #444; }
+
+        /* Panel Lateral (Pantalla y Teclado) */
+        .vm-controls { display: flex; justify-content: space-between; margin-top: 20px; height: 130px; }
+        .vm-screen-wrapper { width: 60%; background: #111; border-radius: 10px; border: 2px inset #333; padding: 10px; display: flex; flex-direction: column; justify-content: center; }
+        .vm-screen { font-family: 'Share Tech Mono', monospace; color: var(--neon-blue); font-size: 1.1rem; text-shadow: 0 0 5px var(--neon-blue); height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .vm-keypad { width: 35%; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        .vm-btn { background: #222; border: 1px solid #444; color: #fff; font-weight: bold; font-size: 1rem; border-radius: 5px; cursor: pointer; transition: all 0.1s; box-shadow: 0 4px 0 #000; }
+        .vm-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #000; background: var(--coca-red); color: white; }
+
+        /* Ranura dispensadora */
+        .vm-slot-container { width: 80%; height: 50px; background: #0a0a0a; border: 3px inset #333; margin: 15px auto 0; border-radius: 5px; position: relative; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        .vm-door { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.1); border-bottom: 2px solid rgba(255,255,255,0.3); transform-origin: top; transition: transform 0.3s; }
+        .vm-slot-container.open .vm-door { transform: rotateX(60deg); }
+        .dispensed-item { font-size: 2.5rem; opacity: 0; transform: translateY(-50px); transition: all 0.5s; cursor: pointer; z-index: 10; animation: pulse 1.5s infinite; }
+        .dispensed-item.show { opacity: 1; transform: translateY(0); }
+
+        @keyframes dropItem { 
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(200px) scale(0.8); opacity: 1; }
+            100% { transform: translateY(200px) scale(0); opacity: 0; }
+        }
+
+        /* ================= LATA FINAL Y ACRÓSTICO ================= */
+        .coke-can-wrapper { position: relative; width: 220px; height: 420px; margin: 4rem auto; perspective: 1000px; z-index: 5; }
+        .coke-can { width: 100%; height: 100%; background: linear-gradient(to right, #990000 0%, #F40009 20%, #ff3333 40%, #F40009 60%, #990000 85%, #4d0000 100%); border-radius: 12px 12px 18px 18px; position: relative; box-shadow: -10px 20px 30px rgba(0,0,0,0.8), inset 15px 0 20px rgba(255,255,255,0.4), inset -15px 0 30px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; overflow: hidden; transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; }
+        .coke-can:hover { transform: rotateY(-15deg) scale(1.05); }
+        .can-top { position: absolute; top: 0; width: 100%; height: 20px; background: linear-gradient(to right, #999 0%, #eee 30%, #fff 50%, #ccc 80%, #666 100%); border-radius: 12px 12px 0 0; border-bottom: 2px solid rgba(0,0,0,0.2); z-index: 2; }
+        .can-bottom { position: absolute; bottom: 0; width: 96%; height: 15px; background: linear-gradient(to right, #999 0%, #eee 30%, #fff 50%, #ccc 80%, #666 100%); border-radius: 0 0 15px 15px; z-index: 2; }
+        .can-wave { position: absolute; bottom: 35%; width: 150%; height: 80px; background: transparent; border-top: 8px solid white; border-radius: 50%; transform: rotate(-15deg) translateX(-10%); opacity: 0.9; }
+        .can-name { font-family: 'Great Vibes', cursive; font-size: 4rem; color: var(--white); transform: rotate(-15deg); text-shadow: 2px 2px 4px rgba(0,0,0,0.3); margin-top: 8rem; white-space: nowrap; z-index: 3; }
+        .can-label-text { position: absolute; bottom: 15%; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.8); font-weight: 600; }
+
+        #acrostic-container { display: none; opacity: 0; margin-top: -30px; padding-top: 50px; background: rgba(20, 0, 0, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--coca-red); border-radius: 20px; box-shadow: 0 20px 50px rgba(244,0,9,0.2); padding: 3rem 2rem 2rem 2rem; max-width: 600px; text-align: left; z-index: 1; transform: translateY(-50px); transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        #acrostic-container.reveal { display: block; opacity: 1; transform: translateY(0); }
+        .acrostic-line { margin-bottom: 0.8rem; font-size: 1.1rem; line-height: 1.4; color: #eee; }
+        .acrostic-letter { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: bold; color: var(--gold); text-shadow: 0 0 10px rgba(255,215,0,0.5); margin-right: 2px; }
+
+        @keyframes popUp { to { transform: scale(1); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        
+        @media (max-width: 768px) {
+            .diploma-container { padding: 2rem 1.5rem; } .diploma-name { font-size: 3.5rem; } .diploma-footer { flex-direction: column; gap: 3rem; align-items: center; }
+            .can-name { font-size: 3.2rem; margin-top: 8.5rem; } .movie-ticket { flex-direction: column; text-align: center; } .ticket-info { text-align: center; margin-bottom: 1rem; }
+            .acrostic-line { font-size: 1rem; } .acrostic-letter { font-size: 1.5rem; } .vending-machine { transform: scale(0.9); margin-top: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bubbles-bg"></div>
+
+    <!-- MODAL REUTILIZABLE -->
+    <div id="general-modal" class="fullscreen-modal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modal-icon">✨</div>
+            <h2 class="modal-title" id="modal-title">Título</h2>
+            <p class="modal-text" id="modal-text">Texto</p>
+            <button class="btn-close-modal" id="btn-close-modal">Guardar recuerdo ❤️</button>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 1: BIENVENIDA -->
+    <section id="inicio">
+        <div class="glass-panel">
+            <h2 style="color: var(--gold); letter-spacing: 4px; font-size: 1rem; margin-bottom: 1rem;">ACCESO ULTRA VIP</h2>
+            <h1 style="font-size: 4.5rem; color: var(--white); text-shadow: 0 0 20px rgba(244,0,9,0.8); margin-bottom: 1rem;">Para mi favorita, <br><span style="color: var(--gold);">Esmeralda</span></h1>
+            <p style="font-size: 1.2rem; color: #ddd; max-width: 700px; margin: 0 auto;">He preparado un recorrido interactivo y muy especial, porque alguien con una chispa tan única merece una pausa refrescante y llena de sorpresas inolvidables.</p>
+            <button class="btn-action" id="btn-comenzar">Iniciar la Experiencia</button>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: DIPLOMA -->
+    <section id="diploma">
+        <div class="diploma-container">
+            <h1 class="diploma-header">Certificado de Excelencia</h1>
+            <p style="text-transform: uppercase; letter-spacing: 2px; color: #666; font-weight: bold;">Se otorga con el mayor de los honores y orgullos a:</p>
+            <h2 class="diploma-name">Esmeralda</h2>
+            <p class="diploma-text">
+                Por ser la consumidora más fiel de la felicidad embotellada, por tener siempre una chispa inigualable 
+                y por ser indudablemente <strong>la mejor maestra de toda la jurisdicción de Morropón</strong>. 
+                Que nunca te falte una Coca-Cola bien fría, ni motivos inmensos para sonreír todos los días.
+            </p>
+            <div class="diploma-footer">
+                <div class="stamp">UGEL<br>Premium<br>2026</div>
+                <div class="signature-box">
+                    <span class="miguel-sig">Miguel</span>
+                    <div class="sig-line"></div>
+                    <span class="sig-title">Ingeniero de Sistemas, BCP</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 3: MÁQUINA EXPENDEDORA DE RECUERDOS -->
+    <section id="maquina-recuerdos">
+        <div class="glass-panel" style="max-width: 1000px; width: 100%;">
+            <h2 style="font-size: 3rem; margin-bottom: 1rem; color: var(--gold);">Máquina del Tiempo</h2>
+            <p style="font-size: 1.1rem; color: #ccc;">Ingresa un número en el teclado para despachar un recuerdo o promesa.</p>
+            
+            <div class="vending-machine-wrapper">
+                <div class="vending-machine">
+                    <div class="vm-glass">
+                        <div class="vm-shelf vm-shelf-1"></div>
+                        <div class="vm-shelf vm-shelf-2"></div>
+                        
+                        <!-- Items -->
+                        <div class="vm-item" id="item-01" style="align-self: flex-start; margin-top: 10px;">🍄<div class="item-label">01</div></div>
+                        <div class="vm-item" id="item-02" style="align-self: flex-start; margin-top: 10px;">🎮<div class="item-label">02</div></div>
+                        <div class="vm-item" id="item-03" style="align-self: flex-end; margin-bottom: 30px;">🏛️<div class="item-label">03</div></div>
+                        <div class="vm-item" id="item-04" style="align-self: flex-end; margin-bottom: 30px;">💼<div class="item-label">04</div></div>
+                    </div>
+                    
+                    <div class="vm-controls">
+                        <div class="vm-screen-wrapper">
+                            <div class="vm-screen" id="vm-screen">INGRESAR<br>CODIGO</div>
+                        </div>
+                        <div class="vm-keypad">
+                            <button class="vm-btn" onclick="pressKey('1')">1</button>
+                            <button class="vm-btn" onclick="pressKey('2')">2</button>
+                            <button class="vm-btn" onclick="pressKey('3')">3</button>
+                            <button class="vm-btn" onclick="pressKey('4')">4</button>
+                        </div>
+                    </div>
+
+                    <div class="vm-slot-container" id="vm-slot-container">
+                        <div class="vm-door"></div>
+                        <div class="dispensed-item" id="dispensed-item"></div>
+                    </div>
+                </div>
+            </div>
+            <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--gold); font-style: italic;" id="vm-helper-text">Teclado habilitado.</p>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 4: RAZONES Y TICKET -->
+    <section id="razones">
+        <div class="glass-panel" style="max-width: 1000px; width: 100%;">
+            <h2 style="font-size: 3rem; margin-bottom: 1rem; color: var(--gold);">Eres como mi bebida favorita</h2>
+            <p style="font-size: 1.1rem; color: #ccc;">Tres razones por las que no te cambio por nada <em>(Haz clic en cada una)</em>:</p>
+            
+            <div class="cards-grid">
+                <div class="reason-card" data-reason="r1">
+                    <div class="reason-icon">✨</div>
+                    <h3 class="reason-title">La Chispa</h3>
+                    <p class="reason-text">Tienes esa magia capaz de iluminar cualquier día gris.</p>
+                </div>
+                <div class="reason-card" data-reason="r2">
+                    <div class="reason-icon">🤝</div>
+                    <h3 class="reason-title">El Equipo</h3>
+                    <p class="reason-text">Nuestros momentos y partidas siempre dejan el mejor sabor.</p>
+                </div>
+                <div class="reason-card" data-reason="r3">
+                    <div class="reason-icon">🧊</div>
+                    <h3 class="reason-title">Refrescante</h3>
+                    <p class="reason-text">Escucharte al final de un día pesado es simplemente perfecto.</p>
+                </div>
+            </div>
+
+            <div class="movie-ticket">
+                <div class="ticket-info">
+                    <div class="ticket-label">Pase Exclusivo</div>
+                    <h3 class="ticket-title">Maratón y Plática</h3>
+                    <p class="ticket-desc">Válido para maratonear capítulos, ver zombies o simplemente para platicar horas por videollamada con nuestra bebida favorita al lado.</p>
+                </div>
+                <div style="font-size: 3rem; animation: floatIcon 4s ease-in-out infinite;">🍿🥤</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 5: EL JUEGO -->
+    <section id="juego">
+        <div class="glass-panel" style="max-width: 800px; width: 100%;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem; color: var(--gold);">Recolectando Momentos</h2>
+            <p style="margin-bottom: 1rem;">¡Atrapa las tapas de Coca-Cola y las <strong>estrellas</strong>! Llega a <strong>100 puntos</strong> para desbloquear tu premio.</p>
+            <div class="score-board">Puntos: <span id="score">0</span> / 100</div>
+            <div id="game-area"></div>
+            <button class="btn-action" id="btn-jugar" style="font-size: 1rem; padding: 0.8rem 2rem;">Empezar Juego</button>
+
+            <div id="sorpresa-container">
+                <h3 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--white);">¡Lo lograste! Toca tu regalo:</h3>
+                <div class="gift-box" id="regalo-box">🎁</div>
+                
+                <div class="vale-card" id="vale-regalo">
+                    <h2 style="color: var(--coca-red); font-size: 2.8rem; margin-bottom: 1rem;">🎟️ VALE VIP 🎟️</h2>
+                    <p style="font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; color: #555;">Válido exclusivamente por:</p>
+                    <p style="font-size: 1.3rem; line-height: 1.6; font-style: italic; color: #222; margin-bottom: 1rem;">
+                        "Ese abrazo que tanto hemos estado esperando y una Coca-Cola bien, bien fría, que compartiremos juntos en el instante exacto en que nos volvamos a ver."
+                    </p>
+                    <p style="margin-top: 2rem; font-weight: bold; color: var(--dark-red); font-size: 1.1rem; border-top: 2px dashed #ccc; padding-top: 1rem;">
+                        ¡Imprímelo mentalmente, porque te lo voy a cumplir!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 6: EL GRAN FINAL Y EL ACRÓSTICO -->
+    <section id="final" style="padding-bottom: 10rem;">
+        <h2 style="font-size: 3.5rem; color: var(--gold); margin-bottom: 1rem;">El Brindis Final</h2>
+        <p style="color: #bbb; max-width: 600px; margin: 0 auto; font-size: 1.2rem;">Se fabrican millones al día en todo el mundo, pero yo mandé hacer esta específicamente para ti. Porque mi persona favorita merece su propia edición limitada.</p>
+        
+        <div class="coke-can-wrapper" id="esmeralda-can">
+            <div class="coke-can">
+                <div class="can-top"></div>
+                <div class="can-name">Esmeralda</div>
+                <div class="can-wave"></div>
+                <div class="can-label-text">Toque para destapar</div>
+                <div class="can-bottom"></div>
+            </div>
+        </div>
+        
+        <div id="acrostic-container">
+            <h3 style="color: var(--coca-red); text-align: center; font-family: 'Playfair Display'; font-size: 2rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px;">Para ti...</h3>
+            <p class="acrostic-line"><span class="acrostic-letter">E</span>res la chispa exacta que le da sabor a mis días,</p>
+            <p class="acrostic-line"><span class="acrostic-letter">S</span>iempre mi mejor equipo para defender juntos las partidas.</p>
+            <p class="acrostic-line"><span class="acrostic-letter">M</span>aestra increíble, que inspira y me llena de orgullo,</p>
+            <p class="acrostic-line"><span class="acrostic-letter">E</span>res refrescante, como el primer trago de tu bebida favorita.</p>
+            <p class="acrostic-line"><span class="acrostic-letter">R</span>espirar, sonreír y platicar contigo borra cualquier distancia,</p>
+            <p class="acrostic-line"><span class="acrostic-letter">A</span>unque hoy brindemos de lejos, a través de una pantalla.</p>
+            <p class="acrostic-line"><span class="acrostic-letter">L</span>a felicidad genuina hoy tiene tu nombre grabado,</p>
+            <p class="acrostic-line"><span class="acrostic-letter">D</span>estapar una Coca-Cola ya nunca tendrá el mismo sentido,</p>
+            <p class="acrostic-line"><span class="acrostic-letter">A</span>hora que sé, que la vida sabe muchísimo mejor contigo.</p>
+        </div>
+    </section>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        // Animaciones de scroll
+        const sections = document.querySelectorAll('section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.10 });
+        sections.forEach(section => observer.observe(section));
+
+        // Iniciar
+        document.getElementById('btn-comenzar').addEventListener('click', () => {
+            confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 }, colors: ['#F40009', '#FFD700', '#FFFFFF'] });
+            setTimeout(() => { document.getElementById('diploma').scrollIntoView({ behavior: 'smooth' }); }, 800);
+        });
+
+        // ================= DATOS DEL MODAL GENERAL =================
+        const modalData = {
+            "r1": { icon: "✨", title: "Esa Chispa Única", text: "Desde el primer momento supe que tenías algo diferente. Tu energía es como destapar una bebida agitada: no se puede contener, lo llena todo de alegría y logra acortar cualquier distancia entre nosotros." },
+            "r2": { icon: "🤝", title: "El Mejor Equipo", text: "Nuestras llamadas, defender juntos las partidas, reírnos de todo y de nada... contigo cualquier momento tiene el mejor sabor. Eres mi equipo favorito, en el juego y en la vida." },
+            "r3": { icon: "🧊", title: "Alivio Perfecto", text: "No importa qué tan pesado haya sido el día o cuánto haya trabajado en el código. Saber que estás ahí al otro lado de la pantalla, platicar contigo y escuchar tu voz, es el alivio perfecto que necesito siempre." },
+            // Textos súper personalizados de la Máquina Expendedora
+            "v1": { icon: "🍄", title: "Nivel Superado", text: "Esa vez que programé un juego de Mario Bros especialmente para ti. Porque en mi mundo, tú siempre vas a ser la princesa que quiero rescatar y ver feliz." },
+            "v2": { icon: "🎮", title: "Nuestra Base", text: "Este es un 'Botón de Emergencia' reservado exclusivamente para cuando uses a Lylia en Mobile Legends y necesites que este chico de lentes esté ahí, cubriéndote la espalda en la partida." },
+            "v3": { icon: "🏛️", title: "Próxima Parada", text: "Este refresco está guardado, esperando pacientemente en el hielo, exclusivamente para nuestra caminata prometida por el Centro Histórico de Lima y nuestra parada técnica en Plaza Norte." },
+            "v4": { icon: "💼", title: "Poder Imparable", text: "El combo perfecto que ni la distancia puede frenar: La maestra más dedicada de la UGEL Morropón y un Ingeniero de Sistemas del BCP. Juntos, somos imparables." }
+        };
+
+        const generalModal = document.getElementById('general-modal');
+        const modalIcon = document.getElementById('modal-icon');
+        const modalTitle = document.getElementById('modal-title');
+        const modalText = document.getElementById('modal-text');
+
+        function openModal(id) {
+            modalIcon.textContent = modalData[id].icon;
+            modalTitle.textContent = modalData[id].title;
+            modalText.innerHTML = modalData[id].text; 
+            generalModal.classList.add('active');
+            setTimeout(() => { confetti({ particleCount: 50, spread: 60, origin: { y: 0.5 }, colors: ['#FFD700', '#F40009'], zIndex: 1100 }); }, 300);
+        }
+
+        document.getElementById('btn-close-modal').addEventListener('click', () => generalModal.classList.remove('active'));
+
+        // Tarjetas de Razones
+        document.querySelectorAll('.reason-card').forEach(card => {
+            card.addEventListener('click', () => { openModal(card.getAttribute('data-reason')); });
+        });
+
+        // ================= LÓGICA DE LA MÁQUINA EXPENDEDORA =================
+        const vmScreen = document.getElementById('vm-screen');
+        const vmSlotContainer = document.getElementById('vm-slot-container');
+        const dispensedItem = document.getElementById('dispensed-item');
+        const vmHelper = document.getElementById('vm-helper-text');
+        let isDispensing = false;
+        let currentItemKey = "";
+
+        const vmIcons = { "1": "🍄", "2": "🎮", "3": "🏛️", "4": "💼" };
+
+        function pressKey(num) {
+            if (isDispensing) return;
+            isDispensing = true;
+            
+            // 1. Tecla presionada
+            vmScreen.innerHTML = `COD: 0${num}<br>PROCESANDO`;
+            vmHelper.textContent = "Dispensando tu recuerdo...";
+            
+            const itemElement = document.getElementById(`item-0${num}`);
+            currentItemKey = `v${num}`; 
+
+            // 2. Animación de caída en la vitrina
+            setTimeout(() => {
+                itemElement.style.animation = "dropItem 1s forwards";
+            }, 500);
+
+            // 3. Aparece en la ranura inferior
+            setTimeout(() => {
+                vmScreen.innerHTML = `DISPENSADO<br>RECOGE ABAJO`;
+                vmSlotContainer.classList.add('open');
+                dispensedItem.textContent = vmIcons[num];
+                dispensedItem.classList.add('show');
+                vmHelper.textContent = "¡Toca el recuerdo en la ranura para abrirlo!";
+            }, 1200);
+        }
+
+        // 4. Click en el item dispensado
+        dispensedItem.addEventListener('click', () => {
+            if(!dispensedItem.classList.contains('show')) return;
+            
+            // Reset de la máquina
+            dispensedItem.classList.remove('show');
+            vmSlotContainer.classList.remove('open');
+            vmScreen.innerHTML = `INGRESAR<br>CODIGO`;
+            vmHelper.textContent = "Teclado habilitado.";
+            
+            // Restaura el item visual en la vitrina
+            const droppedId = currentItemKey.replace('v', '0');
+            const droppedEl = document.getElementById(`item-${droppedId}`);
+            droppedEl.style.animation = ""; 
+
+            isDispensing = false;
+
+            // Abrir Modal con el recuerdo
+            openModal(currentItemKey);
+        });
+
+
+        // ================= LÓGICA DEL JUEGO =================
+        const gameArea = document.getElementById('game-area');
+        const scoreDisplay = document.getElementById('score');
+        const btnJugar = document.getElementById('btn-jugar');
+        const sorpresaContainer = document.getElementById('sorpresa-container');
+        let score = 0, gameInterval, isPlayingGame = false;
+
+        function spawnItem() {
+            if (!isPlayingGame) return;
+            const item = document.createElement('div');
+            item.classList.add('falling-item');
+            const isStar = Math.random() > 0.6; 
+            item.textContent = isStar ? '⭐' : '🔴';
+            item.style.left = `${Math.floor(Math.random() * (gameArea.clientWidth - 50))}px`;
+            gameArea.appendChild(item);
+
+            let pos = -60;
+            const fallSpeed = Math.random() * 2.5 + 2; 
+
+            const fallInterval = setInterval(() => {
+                if(pos > gameArea.clientHeight) { clearInterval(fallInterval); item.remove(); } 
+                else { pos += fallSpeed; item.style.top = `${pos}px`; }
+            }, 20);
+
+            item.addEventListener('click', () => {
+                score += isStar ? 15 : 10; scoreDisplay.textContent = score;
+                clearInterval(fallInterval); item.style.transform = "scale(0)";
+                const rect = item.getBoundingClientRect();
+                confetti({ particleCount: 15, spread: 30, origin: { x: (rect.left + rect.width / 2) / window.innerWidth, y: (rect.top + rect.height / 2) / window.innerHeight }, colors: isStar ? ['#FFD700', '#FFF'] : ['#F40009'] });
+                setTimeout(() => item.remove(), 100);
+                if(score >= 100) winGame();
+            });
+        }
+
+        function winGame() {
+            isPlayingGame = false; clearInterval(gameInterval);
+            gameArea.innerHTML = `<h3 style="text-align:center; padding-top: 180px; font-size:2rem; color:var(--gold); font-family:'Playfair Display';">¡Reto Completado!</h3>`;
+            btnJugar.style.display = 'none'; scoreDisplay.textContent = "100";
+            confetti({ particleCount: 200, spread: 160, origin: { y: 0.5 }, zIndex: 100 });
+            setTimeout(() => { sorpresaContainer.style.display = "flex"; sorpresaContainer.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 1000);
+        }
+
+        btnJugar.addEventListener('click', () => {
+            if (isPlayingGame) return;
+            isPlayingGame = true; score = 0; scoreDisplay.textContent = score;
+            gameArea.innerHTML = ''; btnJugar.textContent = "Jugando...";
+            gameInterval = setInterval(spawnItem, 700);
+        });
+
+        const regaloBox = document.getElementById('regalo-box');
+        const valeRegalo = document.getElementById('vale-regalo');
+        let regaloAbierto = false;
+        regaloBox.addEventListener('click', () => {
+            if(regaloAbierto) return;
+            regaloAbierto = true; regaloBox.textContent = "✨"; regaloBox.style.cursor = "default";
+            confetti({ particleCount: 150, spread: 90, origin: { y: 0.7 }, colors: ['#F40009', '#FFFFFF', '#FFD700'] });
+            setTimeout(() => { regaloBox.style.display = "none"; valeRegalo.style.display = "block"; }, 300);
+        });
+
+        // ================= EL GRAN FINAL =================
+        const lata = document.getElementById('esmeralda-can');
+        const acrostic = document.getElementById('acrostic-container');
+        let lataDestapada = false;
+
+        lata.addEventListener('click', () => {
+            if (lataDestapada) return;
+            lataDestapada = true;
+            lata.style.transform = "rotateY(-10deg) scale(0.95)";
+            
+            setTimeout(() => {
+                lata.style.transform = "rotateY(0deg) scale(1)";
+                var duration = 3000; var end = Date.now() + duration;
+                (function frame() {
+                    confetti({ particleCount: 10, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#F40009', '#ffffff', '#FFD700'] });
+                    confetti({ particleCount: 10, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#F40009', '#ffffff', '#FFD700'] });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+
+                document.querySelector('.can-label-text').textContent = "¡DESTAPADA CON AMOR!";
+                setTimeout(() => {
+                    acrostic.classList.add('reveal');
+                    acrostic.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 800);
+            }, 250);
+        });
+    </script>
+</body>
+</html>
